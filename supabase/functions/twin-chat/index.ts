@@ -203,12 +203,15 @@ Deno.serve(async (req: Request) => {
     async start(ctl) {
       let sseBuffer = "";
       let headBuffer = "";
+      let preview = "";
       let decided = false;
       let marker: "" | "miss" | "offtopic" = "";
 
       const emit = (text: string) => {
         const clean = text.replace(/\[\[MISS\]\]|\[\[OFF\]\]/g, "");
-        if (clean) ctl.enqueue(encoder.encode(clean));
+        if (!clean) return;
+        if (preview.length < 160) preview += clean;
+        ctl.enqueue(encoder.encode(clean));
       };
 
       const consume = (text: string, flush = false) => {
@@ -262,7 +265,12 @@ Deno.serve(async (req: Request) => {
       } finally {
         clearTimeout(timer);
         try { ctl.close(); } catch { /* noop */ }
-        if (marker) recordQuestion(lastQuestion, lang, page, marker === "miss" ? "miss" : "offtopic");
+        if (marker) {
+          recordQuestion(lastQuestion, lang, page, marker === "miss" ? "miss" : "offtopic");
+        } else if (/没被写入资料|没被写进资料|没有收录|没被收录/.test(preview)) {
+          // 模型偶尔忘写标记：按正文措辞兜底记为 miss，避免漏进未答清单
+          recordQuestion(lastQuestion, lang, page, "miss");
+        }
         try { reader.cancel(); } catch { /* noop */ }
       }
     },
