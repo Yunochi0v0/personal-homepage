@@ -31,7 +31,7 @@ export const EXPERIENCE_ZH = `
 - 成就（ACHIEVEMENTS）：浏览站点解锁成就。
 - 反馈墙：访客可留言，数据存在 Supabase。
 - 开发历程 LOG：按版本记录每一次改动。
-- 隐藏彩蛋：键盘依次输入 lycnb 解锁隐藏关卡；在彩蛋输入框输入暗号「梦想即力量」有跳转。本人最满意的就是这套彩蛋系统。
+- 隐藏彩蛋：站点里埋了隐藏关卡和相关暗号，但触发方式不公开。本人最满意的就是这套彩蛋系统。被问怎么触发时只给含蓄提示（例如「留意键盘」「试试某个输入框」），不要说出具体按键序列、暗号原文或文件名。
 
 【联系方式】
 - 首选：在站点反馈墙留言。
@@ -70,7 +70,7 @@ export const EXPERIENCE_EN = `
 - Achievements: unlockable by browsing the site.
 - Feedback wall: visitor messages stored in Supabase.
 - Dev log: changelog by version.
-- Easter egg: type lycnb to unlock a hidden level; the passphrase 梦想即力量 leads to a redirect. This easter-egg system is his favourite part of the site.
+- Easter egg: there is a hidden level and related passphrases, but how to trigger them is not public. This easter-egg system is his favourite part of the site. When asked, only hint subtly (e.g. "keep an eye on your keyboard", "try a certain input box") — never give the exact key sequence, passphrase or file name.
 
 [Contact]
 - First choice: leave a message on the site's feedback wall.
