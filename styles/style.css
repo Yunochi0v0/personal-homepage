@@ -2868,6 +2868,14 @@ html::after {
   box-shadow: 0 0 12px rgba(255, 232, 26, 0.35);
 }
 
+/* 已完成（v1.51.0）：荧光绿描边，和进行中的实心黄区分 */
+.mission-status.is-done {
+  color: #7dffb2;
+  background: rgba(0, 255, 140, 0.08);
+  border-color: rgba(0, 255, 140, 0.55);
+  box-shadow: 0 0 12px rgba(0, 255, 140, 0.22);
+}
+
 /* 6. 全息投影面板：默认隐藏，悬停 / 键盘聚焦时自右侧浮出 */
 .mission-holo {
   position: absolute;
@@ -2882,6 +2890,9 @@ html::after {
   transform: translateY(-50%) translateX(-14px) scale(0.97);
   transform-origin: left center;
   transition: opacity 0.26s ease, transform 0.26s ease, visibility 0.26s;
+  /* 英文文案较长时兜底：不超过视口高度，超出则面板内部滚动（v1.51.0） */
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
   /* 全息质感：CRT 横纹 + 青色玻璃 + 发光描边 + 内辉光 */
   background-color: rgba(4, 14, 18, 0.82);
   background-image:
@@ -2905,6 +2916,28 @@ html::after {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0) scale(1);
+}
+
+/* v1.51.0：最后一条靠近视口底部时，面板改为「底边对齐任务行」向上展开，
+   避免长文案（尤其英文）被挤出屏幕 */
+@media (min-width: 1140px) and (hover: hover) {
+  .mission:last-child .mission-holo {
+    top: auto;
+    bottom: 0;
+    max-height: calc(100vh - 32px);
+    transform: translateY(0) translateX(-14px) scale(0.97);
+  }
+
+  .mission:last-child:hover .mission-holo,
+  .mission:last-child:focus-within .mission-holo {
+    transform: translateY(0) translateX(0) scale(1);
+  }
+
+  .mission:last-child .mission-holo::before {
+    top: auto;
+    bottom: 34px;
+    transform: rotate(45deg);
+  }
 }
 
 /* 指向任务行的连接三角（45° 方块只留左、下描边） */
@@ -2960,8 +2993,31 @@ html::after {
   color: rgba(0, 240, 255, 0.75);
 }
 
+/* 英文模式：Press Start 2P 字符更宽，标签列加宽避免与值粘连（v1.51.0） */
+[lang="en"] .holo-meta em {
+  width: 80px;
+}
+
 .holo-meta span {
   color: var(--text-muted);
+}
+
+/* 全息简报里的外链（v1.51.0）：青色下划线，悬停点亮 */
+.holo-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(0, 240, 255, 0.45);
+  transition: color 0.25s, text-shadow 0.25s;
+  /* 长仓库路径（英文像素字体更宽）允许换行，避免溢出面板 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.holo-link:hover,
+.holo-link:focus-visible {
+  color: #eafcff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
 }
 
 /* 8. 空间不足（<1140px）或触摸设备：面板改为内联常显，信息不丢失 */
@@ -2987,6 +3043,9 @@ html::after {
     visibility: visible;
     pointer-events: auto;
     transform: none;
+    /* 内联常显交给页面滚动，不在面板内部再套一层滚动 */
+    max-height: none;
+    overflow: visible;
   }
 
   .mission-holo::before {
@@ -6151,4 +6210,42 @@ html[lang="en"] .music-pop-title,
 html[lang="en"] .card-desc,
 html[lang="en"] .ach-desc {
   font-size: 0.92em;
+}
+
+/* ===== v1.52.0 数字分身接入 AI：流式打字点 / 降级提示 / 免责声明 ===== */
+.msg.tw-typing {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.tw-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px rgba(255, 232, 26, 0.6);
+  animation: typingBlink 1.2s ease-in-out infinite;
+}
+.tw-dot:nth-child(2) { animation-delay: 0.2s; }
+.tw-dot:nth-child(3) { animation-delay: 0.4s; }
+
+.twin-note {
+  align-self: center;
+  max-width: 90%;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.twin-note-static {
+  margin: 6px 24px 14px;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-dot { animation: none; opacity: 0.7; }
 }

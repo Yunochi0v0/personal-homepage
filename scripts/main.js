@@ -306,8 +306,8 @@ document.querySelectorAll(".is-placeholder").forEach((link) => {
     /* ---------- 项目 ---------- */
     {
       keys: ["项目", "作品", "做了什么", "mission"],
-      reply: "目前在做这个个人主页（MISSION_01，进行中）——纯 HTML/CSS/JS 手写、无框架、无构建步骤，包含自我介绍、技能进度、项目档案与数字孪生问答，全程 Vibe Coding。课程项目（MISSION_02）计划中，「我的下一个想法」（MISSION_03）还在构思。以后完成的课程项目也会记录在这里。",
-      replyEn: "Right now I'm working on this homepage (MISSION_01, in progress) — handwritten in plain HTML/CSS/JS, no framework, no build step, with self-intro, skill progress, project archive and a digital twin Q&A, all via Vibe Coding. Course projects (MISSION_02) are planned, and 'My Next Idea' (MISSION_03) is still brewing. Finished course projects will be recorded here too.",
+      reply: "目前在做这个个人主页（MISSION_01，进行中）——纯 HTML/CSS/JS 手写、无框架、无构建步骤，包含自我介绍、技能进度、项目档案与数字孪生问答，全程 Vibe Coding。课程项目（MISSION_02）是「端侧食材识别与品类泛化性」，把识别模型放到端侧、面向烤箱场景；「桌宠 Prompt Pet」（MISSION_03）已经完成并开源在 GitHub。",
+      replyEn: "Right now I'm working on this homepage (MISSION_01, in progress) — handwritten in plain HTML/CSS/JS, no framework, no build step, with self-intro, skill progress, project archive and a digital twin Q&A, all via Vibe Coding. The course project (MISSION_02) is on-device ingredient recognition with category generalization for ovens, and the desktop pet 'Prompt Pet' (MISSION_03) is finished and open-sourced on GitHub.",
     },
 
     /* ---------- 联系与反馈 ---------- */
@@ -468,54 +468,77 @@ document.querySelectorAll(".is-placeholder").forEach((link) => {
     return FALLBACK_RANDOM[(Math.random() * FALLBACK_RANDOM.length) | 0];
   }
 
-  function addMsg(text, who) {
-    const div = document.createElement("div");
-    div.className = "msg " + who;
-    div.textContent = text;
-    twinBody.appendChild(div);
-    twinBody.scrollTop = twinBody.scrollHeight;
-    return div;
+  // 本地关键词引擎（v1.52.0：仅作为 AI 不可用 / 被关闭时的降级路径）
+  function bindLocalTwin() {
+    function addMsg(text, who) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      twinBody.appendChild(div);
+      twinBody.scrollTop = twinBody.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      const div = document.createElement("div");
+      div.className = "msg bot typing";
+      div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+      twinBody.appendChild(div);
+      twinBody.scrollTop = twinBody.scrollHeight;
+      return div;
+    }
+
+    function sendQuestion(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      addMsg(text, "user");
+      twinInput.value = "";
+      const typing = showTyping();
+      const reply = matchReply(text.toLowerCase());
+      // 模拟思考延迟，更具"数字孪生"临场感
+      setTimeout(() => {
+        typing.remove();
+        addMsg(reply, "bot");
+      }, 500 + Math.random() * 450);
+    }
+
+    twinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendQuestion(twinInput.value);
+    });
+
+    document.querySelectorAll("#twinSuggests button").forEach((btn) => {
+      btn.addEventListener("click", () => sendQuestion(btn.dataset.q));
+    });
+
+    addMsg(welcomeText(), "bot");
   }
 
-  function showTyping() {
-    const div = document.createElement("div");
-    div.className = "msg bot typing";
-    div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
-    twinBody.appendChild(div);
-    twinBody.scrollTop = twinBody.scrollHeight;
-    return div;
+  function welcomeText() {
+    return typeof window.I18n === "object" && window.I18n.lang === "en"
+      ? "Hi, I'm Liu Yuchen's AI twin — ask me about my school, projects, hobbies or this site."
+      : "嗨，我是刘聿宸的 AI 数字分身。学校、项目、爱好、这个网站，想从哪里聊起？";
   }
 
-  function sendQuestion(raw) {
-    const text = raw.trim();
-    if (!text) return;
-    addMsg(text, "user");
-    twinInput.value = "";
-    const typing = showTyping();
-    const reply = matchReply(text.toLowerCase());
-    // 模拟思考延迟，更具"数字孪生"临场感
-    setTimeout(() => {
-      typing.remove();
-      addMsg(reply, "bot");
-    }, 500 + Math.random() * 450);
-  }
+  // v1.52.0：优先接入 AI 数字分身；脚本未加载 / 开关关闭时回落到本地引擎
+  const ai = window.TwinAI && window.TwinAI.init
+    ? window.TwinAI.init({
+        body: twinBody,
+        form: twinForm,
+        input: twinInput,
+        suggests: document.getElementById("twinSuggests"),
+        page: "index",
+        getLang: () => (window.I18n && window.I18n.lang) || "zh",
+        fallback: (q) => matchReply(String(q).toLowerCase()),
+        classes: { msg: "msg", user: "user", bot: "bot", innerSpan: false },
+        welcome: {
+          zh: "嗨，我是刘聿宸的 AI 数字分身。学校、项目、爱好、这个网站，想从哪里聊起？",
+          en: "Hi, I'm Liu Yuchen's AI twin — ask me about my school, projects, hobbies or this site.",
+        },
+      })
+    : null;
 
-  twinForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    sendQuestion(twinInput.value);
-  });
-
-  document.querySelectorAll("#twinSuggests button").forEach((btn) => {
-    btn.addEventListener("click", () => sendQuestion(btn.dataset.q));
-  });
-
-  // 初始欢迎语（v1.42.5：按当前语言）
-  addMsg(
-    typeof window.I18n === "object" && window.I18n.lang === "en"
-      ? "Hi, I'm Liu Yuchen, the digital twin. I can answer questions about me based on my profile — like school, major, slogan, hobbies and skills. Where shall we start?"
-      : "嗨，我是数字孪生的刘聿宸。我可以根据我的个人简介回答你关于我的问题，比如学校、专业、slogan、爱好和技能。想从哪里开始？",
-    "bot"
-  );
+  if (!ai) bindLocalTwin();
 })();
 
 /* ---------- 10. 彩蛋：键盘连打 lycnb 解锁浮层 + 输入「梦想即力量」跳转 ---------- */

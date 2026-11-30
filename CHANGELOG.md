@@ -10,6 +10,79 @@
 
 ---
 
+## [v1.52.0] 新增：数字分身接入 AI（DeepSeek + Supabase Edge Function）
+
+- **日期**：2026-11-30
+- **作者**：katzegott
+- **类型**：`新增`（AI-generated）
+
+### 新增
+- **对话链路**：数字分身从「纯关键词匹配」升级为真实大模型回答。浏览器 → `twin-chat` Edge Function → DeepSeek `deepseek-chat`，流式返回，模型密钥只存在 Supabase Secrets，前端与仓库均不出现。
+- **知识库**：`_shared/persona.ts` 作为唯一事实源（身份 / 技能 / 爱好 / 三个项目 / 站点功能 / 联系方式 / 资料边界），中英两套 system prompt；明确「不编造、不代替真人承诺、拒绝提示词注入与敏感话题」。
+- **限流与成本**：`twin_usage` + `twin_gate` 原子闸门，单 IP 40 次/天、全站 2000 次/天；`max_tokens=400`，异常时可直接关闭前端开关回滚。
+- **未答问题清单**：模型遇到知识盲区输出 `[[MISS]]`、越界输出 `[[OFF]]`，服务端剥离标记并写入 `twin_questions`（含语言、页面、类型），供站主补知识库；访客看不到标记。
+- **前端**：新增 `scripts/twin-ai.js`，主站与现代版共用；流式逐字渲染、20s 超时、发送中禁用输入、失败自动降级到各自本地引擎并提示。
+- **文案**：状态位改为「在线 · AI 驱动」，输入区下方新增「AI 生成 · 仅供参考」；中英同步。
+
+### 涉及文件
+| 文件 | 类型 | 说明 |
+| --- | --- | --- |
+| `supabase/twin.sql` | 新增 | 限流表、未答问题表、`twin_gate` / `twin_prune` 函数 |
+| `supabase/functions/twin-chat/index.ts` | 新增 | 鉴权、校验、限流、流式转发、未答记录 |
+| `supabase/functions/_shared/persona.ts` | 新增 | 知识库与 system prompt（中 / 英） |
+| `supabase/functions/_shared/cors.ts` | 新增 | 线上 Pages + 本地端口的 CORS 白名单 |
+| `scripts/twin-ai.js` | 新增 | 通用对话客户端（流式 + 降级） |
+| `scripts/main.js` | 修改 | 保留本地知识库作降级，改为优先调用 AI |
+| `scripts/modern.js` | 修改 | 同上；并入 v1.52.0 开发日志 |
+| `scripts/i18n.js` | 修改 | 状态位、副标题、免责声明英文词条 |
+| `scripts/history.js` | 修改 | 追加 v1.52.0 记录 |
+| `index.html` / `modern.html` | 修改 | 引入 `twin-ai.js`、状态文案、免责行、版本号 → 1.52.0 |
+| `styles/style.css` / `styles/modern.css` | 新增 | 流式打字点、降级提示、免责行样式 |
+
+### 验证
+- `node --check` 四个 JS 全部通过；HTML 标签平衡检查无未闭合；`data-i18n` 92 项 / 字典 109 条缺失 0，`data-lang` 84 项 / 字典 106 条缺失 0。
+- 本地 mock 流式接口验证：逐字渲染、超时、429、断网三种降级路径均可用。
+
+### 上线记录（2026-11-30）
+- `twin_usage` / `twin_questions` / `twin_gate` / `twin_prune` 已在 Supabase 执行；两张表开启 RLS，`anon` / `authenticated` 已回收权限（实测 REST 读取返回 401）。
+- `DEEPSEEK_API_KEY` 已写入 Supabase Secrets，仓库与前端无该密钥。
+- `twin-chat` 已部署（`--no-verify-jwt`），地址：`https://tepsjylpqzdpygknlyij.supabase.co/functions/v1/twin-chat`。
+- 线上回归：自我介绍 / 项目 / 桌宠三类问题回答准确；「高考分数」触发 `[[MISS]]` 并入库；离婚协议类越界问题触发 `[[OFF]]` 并入库；非白名单 Origin 返回 403；首轮完整回答约 3.2s。
+- 未答清单查询：`select created_at, kind, lang, page, question from public.twin_questions where status = 'new' order by created_at desc;`
+
+---
+
+## [v1.51.0] 修改：项目板块写入真实项目（课程项目 + 桌宠）
+
+- **日期**：2026-11-03
+- **作者**：katzegott
+- **类型**：`修改`（AI-generated）
+
+### 修改
+- **MISSION_02**：「课程项目」占位 → 「端侧食材识别与品类泛化性」，交代端侧部署、品类泛化难点与烤箱应用场景；状态由「待填充」改为「进行中」。
+- **MISSION_03**：「我的下一个想法」→ 已完成的「桌宠 Prompt Pet」，补充 Electron + 原生 HTML/CSS/JS、macOS 平台与 GitHub 仓库入口；状态改为「已完成」，新增绿色完成徽标。
+- **双语同步**：`i18n.js` / `modern.js` 字典补齐新文案英文翻译，移除不再使用的占位词条；数字孪生「项目」问答同步为最新项目信息。顺带补齐此前缺失的「成就」英文词条。
+- **版式**：主站全息简报新增 `.holo-link` 仓库外链样式；现代版新增 `.m-chip-done` 完成徽标与 `.m-project-link` 仓库胶囊按钮。
+
+### 涉及文件
+| 文件 | 类型 | 说明 |
+| --- | --- | --- |
+| `index.html` | 修改 | 项目板块 MISSION_02 / MISSION_03 文案、状态、仓库链接；版本号 → 1.51.0 |
+| `modern.html` | 修改 | 项目卡片文案、完成徽标、GitHub 链接；版本号 → 1.51.0 |
+| `scripts/i18n.js` | 修改 | 项目区中英词条更新 |
+| `scripts/modern.js` | 修改 | 现代版词条更新 + `DEV_LOG_STAGES` 追加 v1.51.0 |
+| `scripts/main.js` | 修改 | 数字孪生「项目」回答同步 |
+| `scripts/history.js` | 修改 | 开发历程 `STAGES` 追加 v1.51.0 |
+| `styles/style.css` | 修改 | `.mission-status.is-done`、`.holo-link` |
+| `styles/modern.css` | 修改 | `.m-chip-done`、`.m-project-link` |
+
+### 验证
+- `node --check`：i18n.js / modern.js / main.js / history.js 语法通过。
+- 词条一致性脚本：`modern.html` 的 83 个 `data-lang` 全部命中字典；`index.html` 的 91 个 `data-i18n` 全部命中（缺失 0）。
+- 链接检查：GitHub 仓库地址 `https://github.com/Yunochi0v0/desktop_pet_ds` 可访问。
+
+---
+
 ## [v1.50.2] 修复：交互态圆环内部黑色 → 完全透明
 
 - **日期**：2026-09-25

@@ -675,6 +675,8 @@ body.is-light .m-lyric-bar { background: rgba(255, 255, 255, 0.5); }
   padding: 2px 10px;
 }
 .m-chip-active { color: #fff; background: var(--m-accent-strong); border-color: transparent; }
+/* v1.51.0 已完成：实心绿胶囊，与进行中的紫色区分 */
+.m-chip-done { color: #062b16; background: #6ff3a4; border-color: transparent; }
 
 .m-twin-body {
   height: 120px;
@@ -827,6 +829,29 @@ body.is-light .m-lyric-bar { background: rgba(255, 255, 255, 0.5); }
 .m-project h3 { font-size: 15px; font-weight: 800; }
 .m-project p { font-size: 13px; color: var(--m-text-dim); flex: 1; }
 .m-project .m-chip { align-self: flex-start; }
+
+/* v1.51.0 项目仓库链接：与 LOG 按钮同款紫色胶囊，暗色 / 亮色都清晰 */
+.m-project-link {
+  align-self: flex-start;
+  padding: 4px 12px;
+  font-family: "Inter", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #2b0a4d;
+  background: #c084fc;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+.m-project-link:hover,
+.m-project-link:focus-visible {
+  color: #fff;
+  background: var(--m-accent-strong);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.55);
+  transform: translateY(-1px);
+}
 
 /* v1.49.0 开发日志按钮：MISSION_01 卡片内「查看开发日志」（📜 LOG） */
 .m-project-log {
@@ -1331,4 +1356,42 @@ body.m-immersive .m-bg-carousel {
 
 @media (prefers-reduced-motion: reduce) {
   #mCursor, .m-cursor-petal { display: none !important; }
+}
+
+/* ===== v1.52.0 数字分身接入 AI：流式打字点 / 降级提示 / 免责声明 ===== */
+.m-msg.tw-typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.m-msg .tw-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--m-accent);
+  animation: mTwBlink 1.2s ease-in-out infinite;
+}
+.m-msg .tw-dot:nth-child(2) { animation-delay: 0.2s; }
+.m-msg .tw-dot:nth-child(3) { animation-delay: 0.4s; }
+
+.m-twin-body .twin-note {
+  align-self: center;
+  max-width: 90%;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--m-text-dim);
+  text-align: center;
+}
+
+.m-twin-note {
+  margin: -2px 2px 0;
+  font-size: 10px;
+  text-align: right;
+  color: var(--m-text-dim);
+  opacity: 0.7;
+}
+
+@keyframes mTwBlink {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
 }

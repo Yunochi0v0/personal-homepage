@@ -68,7 +68,7 @@
     "学习中": "Learning",
 
     /* Projects */
-    "正在完成与计划中的作品 · 悬停查看任务简报": "Completed & planned works · Hover for briefs",
+    "已完成与进行中的作品 · 悬停查看任务简报": "Completed & in-progress works · Hover for briefs",
     "本个人主页": "This Personal Homepage",
     "进行中": "In Progress",
     "查看本个人主页的开发历程": "View dev history of this homepage",
@@ -79,16 +79,21 @@
     "成长史": "History",
     "V3.22 上线 GitHub Pages → 音游展示区 / 开发历程 LOG / 反馈墙 → v1.44.0 移动端菜单 → v1.44.1 LOG 修复；点击 LOG 查看全部版本":
       "V3.22 live on GitHub Pages → game showcase / dev LOG / feedback wall → v1.44.0 mobile menu → v1.44.1 LOG fix · Click LOG for all versions",
-    "课程项目": "Course Projects",
-    "待填充": "TBD",
-    "课程里的真实项目，会在这里记录目标、过程与收获。目前尚未开工，欢迎回来查看更新。":
-      "Real projects from my courses — I'll record goals, process and takeaways here. Nothing started yet, come back for updates.",
-    "待定": "TBD",
-    "计划中": "Planned",
-    "我的下一个想法": "My Next Idea",
-    "正在酝酿中的小点子，等它成型后我会写下完整的设计与实现。如果你有想看我做的东西，也欢迎写信告诉我。":
-      "Small ideas still brewing — once one takes shape I'll write up the full design & implementation. If there's something you'd like to see me build, feel free to write to me.",
-    "构思中": "Drafting",
+    "端侧食材识别与品类泛化性": "On-Device Ingredient Recognition",
+    "课程项目：把食材识别模型放到端侧设备上运行，重点解决同类食材换品种、换外观就认不出的品类泛化问题，最终落地到烤箱场景——让烤箱自己看懂放进去的是什么，为后续自动匹配烹饪曲线打基础。":
+      "Course project: on-device ingredient recognition, focused on category generalization for ovens — the oven knows what's inside.",
+    "端侧 AI · 计算机视觉": "On-device AI · Computer Vision",
+    "应用场景": "Scene",
+    "智能烤箱": "Smart Oven",
+    "核心难点": "Focus",
+    "品类泛化性": "Generalization",
+    "课程进行中": "Course Project · Ongoing",
+    "桌宠 Prompt Pet": "Desktop Pet · Prompt Pet",
+    "一个常驻 macOS 桌面的透明桌宠：平时安静待机，点一下弹出气泡和 DeepSeek 聊天，右键还能打开番茄钟、待办清单与今日天气。Electron + 原生 HTML/CSS/JS，零构建步骤，支持鼠标穿透、拖拽惯性与多状态立绘，目前已完成并开源。":
+      "A transparent macOS desktop pet: click to chat with DeepSeek; right-click for Pomodoro, to-dos and weather. Electron + vanilla JS, no build step. Completed.",
+    "平台": "OS",
+    "已完成": "Completed",
+    "仓库": "Repo",
 
     /* Arcade */
     "世界计划 缤纷舞台 · MASTER 全连记录": "Project SEKAI · MASTER full-combo records",
@@ -98,6 +103,7 @@
     "邮箱": "Email",
 
     /* Achievements */
+    "成就": "Achievements",
     "探索本站，解锁成就 · 已解锁": "Explore to unlock achievements · Unlocked",
     "解锁于 ": "Unlocked at ",
     "尚未解锁": "Not yet unlocked",
@@ -105,9 +111,10 @@
     "成就解锁 · ACHIEVEMENT UNLOCKED": "ACHIEVEMENT UNLOCKED",
 
     /* Digital Twin */
-    "虚拟的我 · 基于个人简介与你对话，认识一个「程序化的刘聿宸」":
-      "A virtual me · Chat based on my profile, meet a 'programmed Liu Yuchen'",
-    "在线 · 数字孪生": "Online · Digital Twin",
+    "虚拟的我 · 接入 AI，基于公开资料与你对话":
+      "A virtual me · AI-powered, answering from my public profile",
+    "在线 · AI 驱动": "Online · AI powered",
+    "AI 生成 · 仅供参考": "AI-generated · for reference only",
     "你是谁？": "Who are you?",
     "你的 slogan 是什么？": "What's your slogan?",
     "你在哪个学校？": "Which school?",

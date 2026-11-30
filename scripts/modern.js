@@ -112,18 +112,19 @@
 
     /* Projects */
     "项目": "Projects",
-    "正在完成与计划中的作品": "Completed & planned works",
+    "已完成与进行中的作品": "Completed & in-progress works",
     "本个人主页": "This Personal Homepage",
     "记录学习与成长的个人主页 MVP。纯 HTML / CSS / JavaScript 手写，持续加入反馈墙、音游展示区、开发历程 LOG 与移动端适配。":
       "MVP personal homepage for documenting learning & growth. Handwritten in plain HTML / CSS / JavaScript, with a feedback wall, a rhythm-game showcase, a dev-history LOG and mobile adaptation.",
     "进行中": "In Progress",
-    "课程项目": "Course Projects",
-    "课程里的真实项目，会在这里记录目标、过程与收获。目前尚未开工。":
-      "Real projects from my courses — I'll record goals, process and takeaways here. Nothing started yet.",
-    "待填充": "TBD",
-    "我的下一个想法": "My Next Idea",
-    "正在酝酿中的小点子，等它成型后我会写下完整的设计与实现。":
-      "Small ideas still brewing — once one takes shape I'll write up the full design & implementation.",
+    "端侧食材识别与品类泛化性": "On-Device Ingredient Recognition",
+    "课程项目：把食材识别模型放到端侧运行，重点解决同类食材换品种、换外观就认不出的品类泛化问题，落地到烤箱场景，让烤箱自己看懂放进去的是什么。":
+      "Course project: run ingredient recognition on-device, focused on category generalization — recognizing ingredients when variety or appearance changes. Applied to the oven, so it can tell what has been put inside.",
+    "桌宠 Prompt Pet": "Desktop Pet · Prompt Pet",
+    "常驻 macOS 桌面的透明桌宠：点击和 DeepSeek 聊天，右键有番茄钟、待办清单与今日天气；Electron + 原生 HTML/CSS/JS，零构建步骤，已完成并开源。":
+      "A transparent macOS desktop pet: click to chat with DeepSeek, right-click for a Pomodoro timer, to-do list and today's weather. Electron + vanilla HTML/CSS/JS, no build step — completed and open-sourced.",
+    "已完成": "Completed",
+    "查看 GitHub 仓库 ↗": "View GitHub Repo ↗",
 
     /* Arcade */
     "音游": "Arcade",
@@ -135,8 +136,9 @@
 
     /* Twin */
     "数字孪生": "Digital Twin",
-    "虚拟的我 · 基于个人简介与你对话": "A virtual me · Chat based on my profile",
-    "在线 · 数字孪生": "Online · Digital Twin",
+    "虚拟的我 · 接入 AI，基于公开资料与你对话": "A virtual me · AI-powered, answering from my public profile",
+    "在线 · AI 驱动": "Online · AI powered",
+    "AI 生成 · 仅供参考": "AI-generated · for reference only",
     "你是谁？": "Who are you?",
     "你的 slogan 是什么？": "What's your slogan?",
     "你在哪个学校？": "Which school?",
@@ -327,24 +329,51 @@
       : "我还是个简单的数字孪生——可以问我关于学校、爱好、slogan 或技能的问题哦！";
   }
 
-  function twinPush(text, me) {
-    var body = $("mTwinBody");
-    if (!body) return;
-    var div = document.createElement("div");
-    div.className = "m-msg" + (me ? " me" : "");
-    var span = document.createElement("span");
-    span.textContent = text;
-    div.appendChild(span);
-    body.appendChild(div);
-    body.scrollTop = body.scrollHeight;
-  }
-
   function bindTwin() {
     var body = $("mTwinBody");
     if (!body) return;
-    twinPush(isEn() ? "Hi! I'm the digital twin of Liu Yuchen. Ask me anything!" : "你好！我是刘聿宸的数字孪生，有什么想问我的吗？", false);
-
+    var form = $("mTwinForm");
+    var input = $("mTwinInput");
     var suggests = $("mTwinSuggests");
+
+    // v1.52.0：优先接入 AI 数字分身
+    var ai = window.TwinAI && window.TwinAI.init
+      ? window.TwinAI.init({
+          body: body,
+          form: form,
+          input: input,
+          suggests: suggests,
+          page: "modern",
+          getLang: function () { return isEn() ? "en" : "zh"; },
+          fallback: twinReply,
+          classes: { msg: "m-msg", user: "me", bot: "", innerSpan: true },
+          welcome: {
+            zh: "你好！我是刘聿宸的 AI 数字分身，学校、项目、爱好都可以问我。",
+            en: "Hi! I'm Liu Yuchen's AI twin — ask me about his school, projects or hobbies.",
+          },
+        })
+      : null;
+    if (ai) return;
+    if (!form || !input) return;
+
+    // 本地关键词兜底（脚本未加载 / AI 关闭时）
+    function twinPush(text, me) {
+      var div = document.createElement("div");
+      div.className = "m-msg" + (me ? " me" : "");
+      var span = document.createElement("span");
+      span.textContent = text;
+      div.appendChild(span);
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    twinPush(
+      isEn()
+        ? "Hi! I'm the digital twin of Liu Yuchen. Ask me anything!"
+        : "你好！我是刘聿宸的数字孪生，有什么想问我的吗？",
+      false
+    );
+
     if (suggests) {
       suggests.addEventListener("click", function (e) {
         var btn = e.target.closest("button[data-q]");
@@ -354,18 +383,15 @@
         twinPush(twinReply(q), false);
       });
     }
-    var form = $("mTwinForm");
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var input = $("mTwinInput");
-        var q = input.value.trim();
-        if (!q) return;
-        twinPush(q, true);
-        twinPush(twinReply(q), false);
-        input.value = "";
-      });
-    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = input.value.trim();
+      if (!q) return;
+      twinPush(q, true);
+      twinPush(twinReply(q), false);
+      input.value = "";
+    });
   }
 
   /* ---------- 7. 音乐播放器（网易云外链懒加载） ---------- */
@@ -1036,6 +1062,8 @@
           { v: "v1.50.0", date: "2026-09-25", text: "现代版新增樱花光标：默认=单片樱花花瓣（V 形缺口同背景图），移动时花瓣散落轨迹；悬浮可交互元素时整体旋转一圈，变为圆心+圆环+三片花瓣环绕（呼应本页面霓虹光标），原生光标首次移动后隐藏" },
           { v: "v1.50.1", date: "2026-09-25", text: "樱花光标形态优化：常态改为完整樱花花朵（5 片花瓣 + 中央花蕊），交互态圆内部透明（去掉实心圆心），三片环绕花瓣沿圆环持续缓慢旋转（8s 无限循环，进入时仍先旋转一圈）" },
           { v: "v1.50.2", date: "2026-09-25", text: "修复交互态圆环内部显示为黑色：SVG circle 默认 fill 为黑色，显式设置 fill=none（含 svg 根 + CSS 兜底），圆内部恢复完全透明" },
+          { v: "v1.51.0", date: "2026-11-03", text: "项目板块内容更新：MISSION_02 由占位改为课程项目「端侧食材识别与品类泛化性」（端侧部署 · 烤箱场景）；MISSION_03 由「我的下一个想法」改为已完成的桌宠 Prompt Pet，并加入 GitHub 仓库链接" },
+          { v: "v1.52.0", date: "2026-11-30", text: "数字分身接入 AI：新增 Supabase Edge Function 代理 DeepSeek 流式回答（密钥仅存服务端）、IP 哈希限流与未答问题清单；前端统一为 twin-ai.js，断网 / 超限自动降级本地关键词引擎；中英状态与免责文案同步" },
         ]
       }
   ];

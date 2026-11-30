@@ -7,9 +7,9 @@
   <title>宝藏之地 · Treasure Land</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/modern.css?v=1.50.2" />
+  <link rel="stylesheet" href="styles/modern.css?v=1.52.0" />
 </head>
-<body data-version="1.50.2">
+<body data-version="1.52.0">
 
   <!-- ===== 4 秒衔接加载动画（v1.47.0 · AI-GEN：赛博黄网格→紫色宝藏之地，衔接主页面与本页面风格） ===== -->
   <div class="m-loader" id="mLoader" aria-hidden="true">
@@ -135,7 +135,7 @@
           <img class="m-twin-avatar" src="assets/avatar.jpg" alt="数字孪生头像" />
           <div class="m-twin-id">
             <span class="m-twin-name">AI · 刘聿宸</span>
-            <span class="m-twin-status"><span class="m-dot" aria-hidden="true"></span><span data-lang="在线 · 数字孪生">在线 · 数字孪生</span></span>
+            <span class="m-twin-status"><span class="m-dot" aria-hidden="true"></span><span data-lang="在线 · AI 驱动">在线 · AI 驱动</span></span>
           </div>
           <span class="m-chip">BETA</span>
         </div>
@@ -149,6 +149,7 @@
           <input id="mTwinInput" type="text" maxlength="80" data-lang-ph="向我提问，比如：你会什么技能？" placeholder="向我提问，比如：你会什么技能？" />
           <button type="submit" data-lang-aria="发送" aria-label="发送">➤</button>
         </form>
+        <p class="m-twin-note" data-lang="AI 生成 · 仅供参考">AI 生成 · 仅供参考</p>
       </article>
 
       <!-- 右下左卡：开发历程归档 -->
@@ -210,7 +211,7 @@
     <!-- ===== 4. 项目栏 ===== -->
     <section id="m-projects" class="m-card m-block">
       <h2 class="m-title" data-lang="项目">项目</h2>
-      <p class="m-sub" data-lang="正在完成与计划中的作品">正在完成与计划中的作品</p>
+      <p class="m-sub" data-lang="已完成与进行中的作品">已完成与进行中的作品</p>
       <div class="m-project-grid">
         <article class="m-project" data-search="本个人主页">
           <span class="m-project-id">[MISSION_01]</span>
@@ -219,17 +220,18 @@
           <span class="m-chip m-chip-active" data-lang="进行中">进行中</span>
           <button class="m-project-log" id="mDevLogTrigger" type="button" data-lang-aria="查看开发日志" aria-label="查看开发日志" aria-haspopup="dialog">📜 LOG</button>
         </article>
-        <article class="m-project" data-search="课程项目">
+        <article class="m-project" data-search="课程项目 端侧 食材识别 品类泛化 烤箱">
           <span class="m-project-id">[MISSION_02]</span>
-          <h3 data-lang="课程项目">课程项目</h3>
-          <p data-lang="课程里的真实项目，会在这里记录目标、过程与收获。目前尚未开工。">课程里的真实项目，会在这里记录目标、过程与收获。目前尚未开工。</p>
-          <span class="m-chip" data-lang="待填充">待填充</span>
+          <h3 data-lang="端侧食材识别与品类泛化性">端侧食材识别与品类泛化性</h3>
+          <p data-lang="课程项目：把食材识别模型放到端侧运行，重点解决同类食材换品种、换外观就认不出的品类泛化问题，落地到烤箱场景，让烤箱自己看懂放进去的是什么。">课程项目：把食材识别模型放到端侧运行，重点解决同类食材换品种、换外观就认不出的品类泛化问题，落地到烤箱场景，让烤箱自己看懂放进去的是什么。</p>
+          <span class="m-chip m-chip-active" data-lang="进行中">进行中</span>
         </article>
-        <article class="m-project" data-search="下一个想法">
+        <article class="m-project" data-search="桌宠 已完成 Prompt Pet GitHub">
           <span class="m-project-id">[MISSION_03]</span>
-          <h3 data-lang="我的下一个想法">我的下一个想法</h3>
-          <p data-lang="正在酝酿中的小点子，等它成型后我会写下完整的设计与实现。">正在酝酿中的小点子，等它成型后我会写下完整的设计与实现。</p>
-          <span class="m-chip" data-lang="待填充">待填充</span>
+          <h3 data-lang="桌宠 Prompt Pet">桌宠 Prompt Pet</h3>
+          <p data-lang="常驻 macOS 桌面的透明桌宠：点击和 DeepSeek 聊天，右键有番茄钟、待办清单与今日天气；Electron + 原生 HTML/CSS/JS，零构建步骤，已完成并开源。">常驻 macOS 桌面的透明桌宠：点击和 DeepSeek 聊天，右键有番茄钟、待办清单与今日天气；Electron + 原生 HTML/CSS/JS，零构建步骤，已完成并开源。</p>
+          <span class="m-chip m-chip-done" data-lang="已完成">已完成</span>
+          <a class="m-project-link" href="https://github.com/Yunochi0v0/desktop_pet_ds" target="_blank" rel="noopener noreferrer" data-lang="查看 GitHub 仓库 ↗">查看 GitHub 仓库 ↗</a>
         </article>
       </div>
     </section>
@@ -353,7 +355,8 @@
   <!-- ===== 樱花光标（v1.50.0 · AI-GEN：默认=单片花瓣，可交互=圆心+圆环+三瓣环绕，旋转一圈切换；轨迹=花瓣散落；SVG 由 modern.js bindCursor 注入） ===== -->
   <div id="mCursor" aria-hidden="true"></div>
 
-  <script src="scripts/modern.js?v=1.50.2"></script>
+  <script src="scripts/twin-ai.js?v=1.52.0"></script>
+  <script src="scripts/modern.js?v=1.52.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </body>
 </html>
